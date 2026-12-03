@@ -1,0 +1,37 @@
+cone_perception:
+  ros__parameters:
+    autostart: true            # configure + activate on startup (set false to drive via `ros2 lifecycle`)
+
+    # --- Detector (TensorRT engine built ON the Xavier, see README) -------------
+    
+    engine_path: "/models/1280.engine" #relative path to model; OBS: the engine models must be built in the jetson you will run it on
+    input_name: "images"
+    output_name: "output0"
+    conf_threshold: 0.5       # Ultralytics predict() default is 0.25
+    iou_threshold: 0.7         # Ultralytics predict() default is 0.7
+    max_detections: 300         # YOLO default
+
+    # --- ZED ----------------------------------------------------------------------
+    zed_fps: 30                # 15 | 30 | 60 | 100
+    zed_resolution: "HD720"    # VGA | HD720 | HD1080 | HD2K  (Python silently ended up at HD720)
+    zed_depth_mode: "ULTRA"    # PERFORMANCE | QUALITY | ULTRA | NEURAL
+    zed_sdk_verbose: 1
+    coordinate_system: "image" # (ZED SDK convention: x right, y down, z forward) | "ROS2 covention" (x fwd, y left, z up)
+
+
+    box_expand_per_side: 0.05  # side grows by k% of the box size
+    blue_class_id: 0       
+    min_confidence: 0.9       # compared against obj.confidence AS RETURNED BY THE SDK (see README)
+
+    # --- Output -------------------------------------------------------------------
+    publish_legacy: true       # std_msgs/Float32MultiArray [x, z, color]*N on `legacy_topic`
+    legacy_topic: "camera_cones" #topic name
+    publish_cones: true        # cone_perception_msgs/ConeArray on `cones_topic`
+    cones_topic: "cones"
+    frame_id: "zed_left_camera_optical_frame"
+    use_zed_timestamp: true    # stamp = image capture time; false = node clock at publish
+    qos_reliability: "best_effort"  # "reliable" keeps parity with the Python publisher; "best_effort" for lowest latency
+    qos_depth: 10
+
+    # --- Robustness ---------------------------------------------------------------
+    max_consecutive_failures: 500   # skipped frames (10 ms apart) before the node deactivates itself

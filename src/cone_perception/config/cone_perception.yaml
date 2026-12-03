@@ -1,0 +1,33 @@
+cone_perception:
+  ros__parameters:
+    autostart: true
+
+    engine_path: "/models/1280.engine" #relative path to model; OBS: the engine models must be built in the jetson you will run it on
+    input_name: "images"
+    output_name: "output0"
+    conf_threshold: 0.5
+    iou_threshold: 0.7
+    max_detections: 300
+
+    zed_fps: 30
+    zed_resolution: "HD720"
+    zed_depth_mode: "ULTRA"
+    zed_sdk_verbose: 1
+    coordinate_system: "image" # (ZED SDK convention: x right, y down, z forward) | "ROS2 covention" (x fwd, y left, z up)
+
+    box_expand_per_side: 0.05
+    blue_class_id: 0
+    min_confidence: 65.0
+
+    publish_legacy: true
+    legacy_topic: "camera_cones" #topic name
+    publish_cones: true
+    cones_topic: "cones"
+    publish_test_topic: true
+    test_topic: "camera_cones_test"
+    frame_id: "zed_left_camera_optical_frame"
+    use_zed_timestamp: true
+    qos_reliability: "best_effort"
+    qos_depth: 10
+
+    max_consecutive_failures: 500
